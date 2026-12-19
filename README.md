@@ -10,6 +10,9 @@
 
 ---
 
+## 演示视频点击图片查看
+[![视频演示](https://github.com/user-attachments/assets/050ca324-f317-4ab3-9594-b49c6db6884a)](https://www.bilibili.com/video/BV1GAULzTE1k/?vd_source=51b4cf14094a73e42a6c3927bdf27996)
+
 ## 软件截图
 
 <img width="1248" height="838" alt="image" src="https://github.com/user-attachments/assets/74485519-9af4-4377-94a6-d787cee66545" />
