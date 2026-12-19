@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>E听说 · 本地题目内容编辑器</title>
+<style>
+  :root{--bg:#f5f6f8;--card:#fff;--line:#e2e5ea;--pri:#2f6fed;--warn:#fff3cd;--warnfg:#7a5b00;--tag:#eef4ff;--tagfg:#2b4a8b;}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Microsoft YaHei",system-ui,sans-serif;background:var(--bg);color:#222;font-size:14px}
+  header{background:#2b3a55;color:#fff;padding:12px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  header h1{font-size:17px;margin:0}
+  header .badge{background:#3d5a8a;color:#fff;font-size:11px;padding:3px 9px;border-radius:10px}
+  header .sub{opacity:.75;font-size:12px;margin-left:auto}
+  .banner{background:var(--warn);color:var(--warnfg);padding:9px 20px;font-size:13px;border-bottom:1px solid #f0e2a8}
+  .wrap{padding:14px 20px}
+  .toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+  .toolbar input[type=text]{flex:1;min-width:260px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;font-size:13px}
+  .toolbar select{padding:8px 10px;border:1px solid var(--line);border-radius:6px;font-size:13px;max-width:340px}
+  button{padding:8px 14px;border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer;font-size:13px}
+  button:hover{border-color:var(--pri);color:var(--pri)}
+  button.pri{background:var(--pri);color:#fff;border-color:var(--pri)}
+  button.pri:hover{opacity:.9;color:#fff}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  .layout{display:grid;grid-template-columns:320px 1fr;gap:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .card h2{font-size:13px;margin:0;padding:10px 12px;background:#fafbfc;border-bottom:1px solid var(--line)}
+  .list{max-height:620px;overflow:auto}
+  .group-hd{padding:7px 12px;background:#eef2f8;font-size:12px;color:#33415c;font-weight:600;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:1}
+  .item{padding:9px 12px;border-bottom:1px solid #f0f1f3;cursor:pointer}
+  .item:hover{background:#f7faff}
+  .item.active{background:#eaf1ff;border-left:3px solid var(--pri)}
+  .item .t{font-weight:600;font-size:13px}
+  .item .p{color:#888;font-size:12px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tag{display:inline-block;background:var(--tag);color:var(--tagfg);font-size:11px;padding:1px 7px;border-radius:8px;margin-left:6px}
+  .editor-area{padding:12px}
+  .editor-area textarea{width:100%;height:230px;border:1px solid var(--line);border-radius:6px;padding:12px;
+    font-family:Consolas,monospace;font-size:13px;resize:vertical;line-height:1.6}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+  .preview-box{margin-top:8px;border:1px solid var(--line);border-radius:6px;height:200px;background:#fff}
+  .preview-box iframe{width:100%;height:100%;border:0}
+  .audio-box{margin-top:10px;padding:10px 12px;background:#fafbfc;border:1px solid var(--line);border-radius:6px}
+  .audio-box .lbl{font-size:12px;color:#666;margin-bottom:6px}
+  .audio-box audio{width:100%;height:36px}
+  #status{margin-top:10px;padding:8px 12px;background:#eef4ff;border-radius:6px;color:#2b4a8b;font-size:13px}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:50}
+  .modal .box{background:#fff;border-radius:10px;width:min(680px,94vw);max-height:90vh;overflow:auto;padding:24px}
+  .modal h2{margin:0 0 6px;font-size:20px}
+  .modal .disc{background:#fafbfc;border:1px solid var(--line);border-radius:6px;padding:14px;line-height:1.9;font-size:13px;white-space:pre-wrap}
+  .modal label{display:block;margin:16px 0;font-size:13px}
+  .modal .foot{display:flex;gap:10px;justify-content:flex-end}
+  .hidden{display:none!important}
+  table.hist{width:100%;border-collapse:collapse;font-size:13px}
+  table.hist td,table.hist th{border-bottom:1px solid #eee;padding:7px 8px;text-align:left}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>本地题目内容编辑器</h1>
+  <span class="badge">E听说 · 讯飞E听说中学</span>
+  <span class="sub">仅用于已完成的作业 · 纯本地运行</span>
+</header>
+<div class="banner">⚠ 合规提示：仅用于【E听说】已完成的作业 · 禁止非法使用 · 修改前自动备份并记住原文，可随时还原</div>
+
+<div class="wrap">
+  <div class="toolbar">
+    <span>数据目录：</span>
+    <input type="text" id="target" placeholder="自动检测本机题目数据目录，也可手动粘贴路径">
+    <button onclick="browse()">检测目录…</button>
+    <button class="pri" onclick="scan()">扫描题目</button>
+    <select id="setFilter" onchange="renderList()"><option value="">全部作业（大分类）</option></select>
+    <span id="cnt" style="color:#888"></span>
+  </div>
+
+  <div class="layout">
+    <div class="card">
+      <h2>题目列表（按作业 → 题型分类）</h2>
+      <div class="list" id="list"></div>
+    </div>
+
+    <div class="card">
+      <h2>编辑区</h2>
+      <div class="editor-area">
+        <div id="crumb" style="font-size:12px;color:#666;margin-bottom:8px">未选中题目</div>
+        <textarea id="editor" placeholder="请先在左侧选中一道题目"></textarea>
+        <div class="actions">
+          <button class="pri" onclick="save()">保存修改</button>
+          <button onclick="preview()">实时预览</button>
+          <button onclick="replaceAudio()">替换音频…</button>
+          <button onclick="restoreOriginal()">还原原文</button>
+          <button onclick="openBackups()">备份管理</button>
+          <button onclick="openHistory()">记忆历史</button>
+          <input type="file" id="audioFile" accept=".mp3,.wav" class="hidden" onchange="onAudioChosen(event)">
+        </div>
+        <div class="audio-box" id="audioBox">
+          <div class="lbl">示范音频试听：<span id="audioName">（未选中题目）</span></div>
+          <audio id="player" controls preload="none"></audio>
+        </div>
+        <div id="previewWrap" class="preview-box hidden"><iframe id="previewFrame"></iframe></div>
+        <div id="status">就绪。请先阅读并同意声明，然后扫描题目。</div>
+      </div>
+    </div>
+  </div>
+</div>
+<div style="text-align:center;color:#999;font-size:12px;padding:6px 20px 20px">
+  本地题目内容编辑器 · E听说 · MIT License · 仅用于已完成的作业
+</div>
+
+<!-- 合规声明弹窗 -->
+<div class="modal" id="discModal">
+  <div class="box">
+    <h2>使用声明（请仔细阅读）</h2>
+    <div class="disc">本工具用于对【E听说（讯飞E听说中学）】本地已完成的作业/练习进行内容编辑，仅供个人学习、复盘与练习使用。
+
+1. 严禁将本工具用于任何非法用途，包括但不限于：伪造成绩、绕过正式考试、作弊、侵犯他人著作权或违反相关软件的使用条款。
+2. 仅可在您【已经完成】的 E听说作业/练习数据上使用，不得用于正在进行或正式的测评。
+3. 本工具会在每次修改前【自动备份】原始文件，并【记住原文】，您可以随时一键还原到修改前的状态。
+4. 支持试听示范音频；题目按【作业（大分类）→ 题型（小分类）】两级归类展示。
+5. 使用本工具产生的一切后果由使用者自行承担，作者不承担任何责任。
+
+勾选下方选项即表示您已阅读、理解并同意上述全部条款。</div>
+    <label><input type="checkbox" id="agree" onchange="document.getElementById('btnEnter').disabled=!this.checked"> 我已阅读并同意上述声明，且仅用于已完成的 E听说作业</label>
+    <div class="foot">
+      <button id="btnEnter" disabled class="pri" onclick="enter()">同意并进入</button>
+    </div>
+  </div>
+</div>
+
+<!-- 通用弹窗 -->
+<div class="modal hidden" id="genModal">
+  <div class="box">
+    <h2 id="genTitle">标题</h2>
+    <div id="genBody"></div>
+    <div class="foot" style="margin-top:16px"><button onclick="closeGen()">关闭</button></div>
+  </div>
+</div>
+
+<script>
+let API = '';
+let items = [];       // 全部题目
+let dirs = {};        // key -> 真实目录
+let current = null;   // 当前题目 key
+let shown = [];       // 当前筛选后显示的题目
+
+function $(id){return document.getElementById(id)}
+function status(msg){$('status').textContent=msg}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+async function api(path, opts){
+  const r = await fetch(API+path, opts);
+  return await r.json();
+}
+function post(path, data){
+  return api(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+}
+
+function enter(){
+  $('discModal').classList.add('hidden');
+  loadConfig();
+}
+
+async function loadConfig(){
+  const c = await api('/api/config');
+  $('target').value = c.target || '';
+  scan();
+}
+
+async function scan(){
+  const target = $('target').value.trim();
+  const r = await api('/api/scan?target='+encodeURIComponent(target));
+  if(!r.ok){ status('扫描失败：'+r.msg); return; }
+  items = r.items; dirs = r.dirs; current = null;
+  $('cnt').textContent = '共 '+r.count+' 道题目';
+  // 填充大分类下拉
+  const sets=[...new Set(items.map(it=>it.setid))];
+  const sel=$('setFilter');
+  sel.innerHTML='<option value="">全部作业（大分类）</option>'+sets.map(s=>'<option value="'+esc(s)+'">'+esc((items.find(it=>it.setid===s)||{}).set_name||s)+'</option>').join('');
+  renderList();
+  $('editor').value=''; $('audioName').textContent='（未选中题目）'; $('player').removeAttribute('src');
+  status('扫描完成，共 '+r.count+' 道题目。');
+}
+
+function renderList(){
+  const filter=$('setFilter').value;
+  shown = items.filter(it=>!filter||it.setid===filter);
+  const list=$('list'); list.innerHTML='';
+  let lastSet=null;
+  shown.forEach((it)=>{
+    const i=items.indexOf(it);
+    if(it.setid!==lastSet){
+      lastSet=it.setid;
+      const h=document.createElement('div'); h.className='group-hd';
+      h.textContent='📘 '+it.set_name; list.appendChild(h);
+    }
+    const d=document.createElement('div');
+    d.className='item';
+    d.innerHTML='<div class="t">'+esc(it.name)+(it.has_audio?' 🎵':'')+'<span class="tag">'+esc(it.task_type)+'</span></div><div class="p">'+esc(it.preview||'（空）')+'</div>';
+    d.onclick=()=>select(i,d);
+    list.appendChild(d);
+  });
+}
+
+async function select(i, el){
+  document.querySelectorAll('.item').forEach(x=>x.classList.remove('active'));
+  el.classList.add('active');
+  const it = items[i];
+  current = it.key;
+  const r = await api('/api/question?key='+encodeURIComponent(current));
+  if(!r.ok){ status('读取失败：'+r.msg); return; }
+  $('editor').value = r.value || '';
+  $('crumb').innerHTML='当前位置：<b>'+esc(it.set_name)+'</b> › '+esc(it.task_type)+' › '+esc(it.name);
+  const player=$('player');
+  if(r.audio_name){
+    $('audioName').textContent=r.audio_name;
+    player.src='/api/audio/stream?key='+encodeURIComponent(current);
+    player.load();
+  }else{
+    $('audioName').textContent='无音频';
+    player.removeAttribute('src');
+  }
+  status('已选中：'+current+'（原文已自动记住）');
+}
+
+async function save(){
+  if(!current){status('请先选中一道题目');return;}
+  const html = $('editor').value.trim();
+  if(!html){status('内容为空，不保存');return;}
+  const r = await post('/api/save',{key:current,html});
+  status(r.msg||'完成');
+  if(r.ok) scan();
+}
+
+function preview(){
+  const wrap=$('previewWrap');
+  wrap.classList.toggle('hidden');
+  if(!wrap.classList.contains('hidden')){
+    const html=$('editor').value;
+    const doc='<!doctype html><meta charset="utf-8"><style>body{font-family:"Microsoft YaHei";font-size:20px;line-height:1.9;padding:20px}</style>'+html;
+    $('previewFrame').srcdoc=doc;
+  }
+}
+
+function replaceAudio(){ if(!current){status('请先选中一道题目');return;} $('audioFile').click(); }
+function onAudioChosen(e){
+  const f=e.target.files[0]; if(!f) return;
+  const reader=new FileReader();
+  reader.onload=async()=>{
+    const r=await post('/api/audio',{key:current,data:reader.result,name:f.name});
+    status(r.msg||'完成'); e.target.value='';
+    if(r.ok) selectCurrentAgain();
+  };
+  reader.readAsDataURL(f);
+}
+
+async function restoreOriginal(){
+  if(!current){status('请先选中一道题目');return;}
+  if(!confirm('将文本与音频还原到最早记录的原文状态（当前修改会先自动备份）。是否继续？')) return;
+  const r=await post('/api/restore',{key:current});
+  status(r.msg||'完成'); if(r.ok) selectCurrentAgain();
+}
+async function selectCurrentAgain(){
+  const idx=items.findIndex(x=>x.key===current);
+  if(idx>=0){
+    const d=document.querySelectorAll('.item')[shown.indexOf(items[idx])];
+    if(d) await select(idx,d);
+  }
+}
+
+async function openBackups(){
+  if(!current){status('请先选中一道题目');return;}
+  const r=await api('/api/backups?key='+encodeURIComponent(current));
+  let body='<p style="color:#666">选择一份备份进行还原（当前状态会先自动备份）：</p>';
+  if(!r.backups.length){ body+='<p>暂无备份。点击“保存修改”时会自动备份。</p>'; }
+  else{
+    body+='<table class="hist"><tr><th>备份</th><th></th></tr>';
+    r.backups.forEach(b=>{ body+='<tr><td>'+esc(b)+'</td><td><button onclick="doRestoreBackup(\''+encodeURIComponent(b)+'\')">还原</button></td></tr>'; });
+    body+='</table>';
+  }
+  $('genTitle').textContent='备份管理 - '+current;
+  $('genBody').innerHTML=body;
+  $('genModal').classList.remove('hidden');
+}
+async function doRestoreBackup(b){
+  if(!confirm('用备份还原：'+decodeURIComponent(b)+'\n\n当前状态会先自动备份，是否继续？')) return;
+  const r=await post('/api/restore-backup',{key:current,backup:decodeURIComponent(b)});
+  status(r.msg||'完成'); closeGen(); if(r.ok) selectCurrentAgain();
+}
+
+async function openHistory(){
+  if(!current){status('请先选中一道题目');return;}
+  const r=await api('/api/history?key='+encodeURIComponent(current));
+  const rec=r.rec;
+  let body='';
+  if(!rec){ body='<p>暂无记忆记录。</p>'; }
+  else{
+    body='<p>原文记住于：<b>'+esc(rec.remembered_at)+'</b></p><table class="hist"><tr><th>时间</th><th>操作</th><th>备注</th></tr>';
+    (rec.history||[]).forEach(h=>{ body+='<tr><td>'+esc(h.time)+'</td><td>'+esc(h.action)+'</td><td>'+esc(h.note||'')+'</td></tr>'; });
+    body+='</table>';
+  }
+  $('genTitle').textContent='记忆历史 - '+current;
+  $('genBody').innerHTML=body;
+  $('genModal').classList.remove('hidden');
+}
+function closeGen(){$('genModal').classList.add('hidden')}
+
+async function browse(){
+  const r = await api('/api/detect');
+  let body = '<p style="color:#666;margin-top:0">已自动检测当前用户下可能存放题目数据的目录，点击“使用”即可；也可关闭后在上方手动粘贴路径。</p>';
+  body += '<table class="hist"><tr><th>目录</th><th>状态</th><th></th></tr>';
+  r.candidates.forEach((c,i)=>{
+    body += '<tr><td style="word-break:break-all">'+esc(c.path)+'</td><td>'+(c.exists?'<span style="color:#1a7f37">存在</span>':'不存在')+'</td><td><button onclick="pickTarget(\''+encodeURIComponent(c.path)+'\')">使用</button></td></tr>';
+  });
+  body += '</table>';
+  $('genTitle').textContent='检测本机题目数据目录';
+  $('genBody').innerHTML=body;
+  $('genModal').classList.remove('hidden');
+}
+function pickTarget(p){
+  $('target').value = decodeURIComponent(p);
+  closeGen();
+  scan();
+}
+</script>
+</body>
+</html>
