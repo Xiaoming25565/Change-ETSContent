@@ -10,6 +10,18 @@
 
 ---
 
+## 软件截图
+
+<img width="1248" height="838" alt="image" src="https://github.com/user-attachments/assets/74485519-9af4-4377-94a6-d787cee66545" />
+
+<img width="780" height="298" alt="image" src="https://github.com/user-attachments/assets/d30e363c-4e56-4c22-9f34-02c7f3178b77" />
+
+## 修改效果
+
+<img width="1001" height="678" alt="image" src="https://github.com/user-attachments/assets/050ca324-f317-4ab3-9594-b49c6db6884a" />
+
+
+
 ## ⚠️ 使用声明（务必先读）
 
 本工具仅用于对 **E听说（E听说中学）本地已完成的作业 / 练习** 进行内容编辑，供个人学习、复盘与练习使用。
