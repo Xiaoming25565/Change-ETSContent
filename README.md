@@ -23,6 +23,14 @@
 
 <img width="1001" height="678" alt="image" src="https://github.com/user-attachments/assets/050ca324-f317-4ab3-9594-b49c6db6884a" />
 
+## 12/26附加提示
+
+骗不了系统的E听说更新了新的功能，点击单词音素分析就露馅了
+
+<img width="1006" height="685" alt="图片" src="https://github.com/user-attachments/assets/80634ce9-644e-4e3b-b425-cde8296fb77a" />
+
+<img width="1020" height="686" alt="图片" src="https://github.com/user-attachments/assets/e76c6c92-80b4-4e60-86c2-4230c07cd338" />
+
 
 
 ## ⚠️ 使用声明（务必先读）
